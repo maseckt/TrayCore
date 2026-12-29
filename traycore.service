@@ -1,0 +1,24 @@
+[Unit]
+Description=TrayCore plugin host
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/traycore
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+UMask=0077
+LimitCORE=0
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+KeyringMode=private
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=graphical-session.target

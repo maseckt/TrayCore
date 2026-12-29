@@ -1,0 +1,19 @@
+[package]
+name = "traycore"
+edition = "2024"
+version = "0.1.0"
+description = "Linux StatusNotifierItem host for built-in Rust plugins"
+publish = false
+
+[dependencies]
+ksni = { path = "vendor/ksni", default-features = false, features = ["tokio"] }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt", "sync", "time", "net"] }
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
+zbus = { version = "5", default-features = false, features = ["tokio"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
