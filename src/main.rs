@@ -1,7 +1,13 @@
-use std::{error::Error, path::PathBuf};
-use traycore::{Config, Plugin};
+mod plugins;
+use std::{
+    error::Error,
+    fs,
+    io::{self, Write},
+    os::unix::fs::OpenOptionsExt,
+    path::PathBuf,
+};
+use traycore::Config;
 
-const PLUGINS: &[Plugin] = &[];
 const HELP: &str = "Usage:
   traycore [--config FILE]
   traycore status [NAME|all]
@@ -15,7 +21,20 @@ fn config_path() -> Result<PathBuf, Box<dyn Error>> {
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::home_dir().map(|p| p.join(".config")))
         .ok_or("Cannot locate configuration directory")?;
-    Ok(base.join("traycore/config.toml"))
+    let dir = base.join("traycore");
+    let path = dir.join("config.toml");
+    fs::create_dir_all(&dir)?;
+    match fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&path)
+    {
+        Ok(mut file) => file.write_all(include_bytes!("../config.toml"))?,
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+        Err(e) => return Err(format!("{}: {e}", path.display()).into()),
+    }
+    Ok(path)
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -42,5 +61,5 @@ async fn main() -> Result<(), Box<dyn Error>> {
     };
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let config: Config = toml::from_str(&text)?;
-    config.run(PLUGINS).await
+    config.run(plugins::PLUGINS).await
 }

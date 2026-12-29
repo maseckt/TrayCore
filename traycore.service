@@ -3,7 +3,9 @@ Description=TrayCore plugin host
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=%h/.local/bin/traycore
+ExecStart=/usr/bin/traycore
+ConfigurationDirectory=traycore
+ReadWritePaths=%E/traycore
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=yes
