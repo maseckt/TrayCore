@@ -75,3 +75,8 @@ dbus-run-session -- sh tests/session.sh
 ```
 
 The session test uses `gdbus` and `timeout` on a private D-Bus session.
+
+## License
+
+TrayCore is licensed under the [GNU General Public License, version 3 only](LICENSE)
+(`GPL-3.0-only`). The bundled `ksni` library retains its [Unlicense](vendor/ksni/UNLICENSE).
